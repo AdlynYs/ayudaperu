@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { Icon, type IconKey } from "@/components/Icon";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const NAV: [string, string, IconKey][] = [
   ["/admin", "Resumen", "grid"],
@@ -14,6 +15,7 @@ const NAV: [string, string, IconKey][] = [
 ];
 
 export default function AdminLayout() {
+  usePageTitle("Panel de administración");
   const { profile, signOut } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();

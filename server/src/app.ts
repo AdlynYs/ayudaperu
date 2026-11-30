@@ -4,6 +4,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
+import { limitePorIp } from "./middleware/rateLimit.js";
 import adminRoutes from "./routes/admin.routes.js";
 import meRoutes from "./routes/me.routes.js";
 import organizacionesRoutes from "./routes/organizaciones.routes.js";
@@ -30,6 +31,16 @@ export function createApp() {
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, servicio: "ayudaperu-api", fecha: new Date().toISOString() });
   });
+
+  // Límite general: 300 peticiones por minuto por IP (frena abusos sin afectar el uso normal)
+  app.use(
+    "/api",
+    limitePorIp({
+      ventanaMs: 60 * 1000,
+      max: 300,
+      mensaje: "Hiciste demasiadas solicitudes seguidas. Espera un momento e inténtalo de nuevo.",
+    }),
+  );
 
   app.use("/api", publicoRoutes);
   app.use("/api/voluntariados", voluntariadosRoutes);

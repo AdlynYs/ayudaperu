@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Icon } from "@/components/Icon";
 import { api } from "@/lib/api";
 import type { Categoria } from "@/types";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // Contenido del prototipo: se usa si la API aún no responde
 const POR_DEFECTO: Categoria[] = [
@@ -12,6 +13,7 @@ const POR_DEFECTO: Categoria[] = [
 ];
 
 export default function Causes() {
+  usePageTitle("Nuestras causas");
   const [causas, setCausas] = useState<Categoria[]>(POR_DEFECTO);
 
   useEffect(() => {

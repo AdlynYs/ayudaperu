@@ -81,8 +81,10 @@ router.get("/stats", async (_req, res) => {
   ]);
 
   const porMes = new Map(meses.map((mm) => [mm.key, 0]));
+  const mesLima = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", year: "numeric", month: "2-digit" });
   for (const i of check(inscripcionesRecientes) ?? []) {
-    const k = String(i.created_at).slice(0, 7);
+    // "2026-11" según la hora de Lima (created_at viene en UTC)
+    const k = mesLima.format(new Date(i.created_at)).slice(0, 7);
     if (porMes.has(k)) porMes.set(k, (porMes.get(k) ?? 0) + 1);
   }
 
@@ -250,6 +252,22 @@ router.patch(
   async (_req, res) => {
     const { id } = res.locals.params as z.infer<typeof idParam>;
     const { estado } = res.locals.body as z.infer<typeof adminInscripcionBody>;
+
+    // La asistencia (que genera el certificado) solo se registra desde el día del evento
+    if (estado === "asistio") {
+      const actual = check(
+        await db
+          .from("inscripciones")
+          .select("id, voluntariado:voluntariados!inscripciones_voluntariado_id_fkey(fecha)")
+          .eq("id", id)
+          .maybeSingle(),
+      ) as unknown as { id: string; voluntariado: { fecha: string } | null } | null;
+      if (!actual) throw notFound("Inscripción no encontrada");
+      if (actual.voluntariado && actual.voluntariado.fecha > hoyLima()) {
+        throw badRequest("Solo puedes registrar la asistencia desde el día del evento.");
+      }
+    }
+
     const data = check(await db.from("inscripciones").update({ estado }).eq("id", id).select("*").maybeSingle());
     if (!data) throw notFound("Inscripción no encontrada");
     res.json({ data });

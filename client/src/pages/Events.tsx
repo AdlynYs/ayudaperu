@@ -6,10 +6,12 @@ import { Icon } from "@/components/Icon";
 import { EmptyState, ErrorState, PageLoader } from "@/components/States";
 import { api, errorMessage } from "@/lib/api";
 import type { Categoria, Paginated, Voluntariado } from "@/types";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const POR_PAGINA = 6;
 
 export default function Events() {
+  usePageTitle("Próximos eventos");
   const [params, setParams] = useSearchParams();
   const categoria = params.get("categoria") ?? "";
 

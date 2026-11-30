@@ -1,4 +1,7 @@
+import { usePageTitle } from "@/hooks/usePageTitle";
+
 export default function About() {
+  usePageTitle("Sobre nosotros");
   return (
     <main className="page-shell about-page">
       <div className="page-heading">

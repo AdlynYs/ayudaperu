@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/Icon";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function NotFound() {
+  usePageTitle("Página no encontrada");
   return (
     <main className="empty-profile">
       <div className="empty-profile-icon">
