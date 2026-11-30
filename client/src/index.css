@@ -163,17 +163,28 @@ h1, h2, h3, .brand, .nav > a, .btn { font-family: "Caveat", cursive; }
 .filter-chip button { border: 0; background: var(--sage-100); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; font-size: 12px; }
 
 .event-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
-.event-card { background: var(--white); border: 1px solid var(--green-200); box-shadow: 0 4px 0 rgba(35,117,83,.08); transition: transform .22s, box-shadow .22s; }
+.event-card { background: var(--white); border: 1px solid var(--green-200); box-shadow: 0 4px 0 rgba(35,117,83,.08); transition: transform .22s, box-shadow .22s; display: flex; flex-direction: column; }
 .event-card:hover { transform: translateY(-7px); box-shadow: var(--shadow); }
 .card-image { height: 230px; width: 100%; padding: 0; border: 0; position: relative; cursor: pointer; overflow: hidden; background: var(--sage-100); display: block; }
 .card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .event-card:hover .card-image img { transform: scale(1.04); }
 .card-image span { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,.92); color: var(--green-950); padding: 8px 12px; font-size: 12px; font-weight: 700; }
-.event-card-body { padding: 24px 25px 22px; }
-.event-card h2 { font-size: 32px; line-height: 1; margin-bottom: 3px; min-height: 64px; }
-.event-subtitle { color: var(--green-700); font-weight: 600; }
+.event-card-body { padding: 22px 25px 22px; flex: 1; display: flex; flex-direction: column; }
+.event-card-category { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; font-weight: 700; color: var(--green-700); margin-bottom: 8px; }
+.event-card h2 { font-size: 32px; line-height: 1; margin-bottom: 4px; }
+.event-subtitle { color: var(--green-700); font-weight: 600; font-size: 14px; }
 .event-card-body > p { font-size: 14px; color: var(--muted); }
-.card-link { margin-top: 10px; border: 0; background: none; padding: 0; color: var(--green-700); font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: none; width: fit-content; }
+.event-card-meta { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 7px; font-size: 14px; color: var(--muted); }
+.event-card-meta li { display: flex; align-items: center; gap: 8px; }
+.event-card-meta svg { flex: 0 0 auto; color: var(--green-700); }
+.event-card-meta li.is-full { color: var(--danger); font-weight: 600; }
+.event-card-meta li.is-full svg { color: var(--danger); }
+.card-link { margin-top: auto; padding-top: 18px; border: 0; background: none; color: var(--green-700); font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: none; width: fit-content; }
+.home-events { margin: 0 clamp(24px, 4vw, 68px) 80px; }
+.home-events-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+.home-events-heading .eyebrow { margin-bottom: 6px; }
+.home-events-heading h2 { font-size: clamp(40px, 4vw, 54px); line-height: 1; color: var(--green-950); }
+.home-events-heading .card-link { padding-top: 0; }
 .center-action { display: flex; justify-content: center; margin-top: 42px; }
 
 .back-link { border: 0; background: none; color: var(--green-700); padding: 0; margin-bottom: 30px; font-weight: 700; cursor: pointer; display: inline-block; text-decoration: none; }
@@ -246,7 +257,8 @@ h1, h2, h3, .brand, .nav > a, .btn { font-family: "Caveat", cursive; }
 .causes-list { border-top: 1px solid var(--green-200); padding-top: 28px; display: grid; gap: 18px; }
 .causes-list .cause-card { position: relative; min-height: 145px; border: 1px solid var(--green-200); background: var(--sage-100); display: grid; grid-template-columns: 80px 1fr auto; gap: 28px; align-items: center; padding: 25px 32px; transition: background .2s, transform .2s; overflow: hidden; color: inherit; text-decoration: none; }
 .causes-list .cause-card:hover { background: white; transform: translateX(6px); }
-.cause-number { position: absolute; font-family: "Caveat", cursive; font-size: 68px; color: rgba(35,117,83,.07); left: 12px; top: -8px; }
+.cause-number { position: absolute; font-family: "Caveat", cursive; font-size: 110px; line-height: 1; color: rgba(35,117,83,.09); right: 92px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.causes-list .cause-card > div, .causes-list .cause-card > svg { position: relative; z-index: 1; }
 .cause-icon { width: 70px; height: 70px; border-radius: 50%; background: white; color: var(--green-700); display: grid; place-items: center; z-index: 1; }
 .causes-list h2 { font-size: 34px; margin-bottom: 5px; }
 .causes-list p { color: var(--muted); margin: 0; line-height: 1.55; }
@@ -265,6 +277,8 @@ h1, h2, h3, .brand, .nav > a, .btn { font-family: "Caveat", cursive; }
 .contact-info article { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
 .contact-info article > div { width: 56px; height: 56px; display: grid; place-items: center; color: var(--green-700); background: var(--sage-100); border: 1px solid var(--green-200); }
 .contact-info article p { margin: 0; font-size: 17px; }
+.contact-info article p a { color: inherit; text-decoration: none; }
+.contact-info article p a:hover { color: var(--green-700); text-decoration: underline; }
 .contact-info article span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 4px; }
 .social-row { display: flex; gap: 12px; margin-top: 45px; }
 .social-row a { width: 44px; height: 44px; border: 1px solid var(--green-300); background: white; color: var(--green-700); font-weight: 700; cursor: pointer; border-radius: 50%; display: grid; place-items: center; text-decoration: none; }
@@ -296,10 +310,10 @@ h1, h2, h3, .brand, .nav > a, .btn { font-family: "Caveat", cursive; }
 /* =====================================================================
    Pie de página
    ===================================================================== */
-footer { min-height: 120px; background: var(--green-950); color: white; padding: 28px clamp(24px, 4vw, 68px); display: flex; align-items: center; gap: 30px; }
-footer .brand { color: white; font-size: 31px; }
-footer p { margin: 0 auto 0 0; color: var(--green-200); font-size: 13px; }
-footer > a:last-child { border: 0; background: none; color: white; cursor: pointer; text-decoration: underline; }
+.site-footer { min-height: 120px; background: var(--green-950); color: white; padding: 28px clamp(24px, 4vw, 68px); display: flex; align-items: center; gap: 30px; }
+.site-footer .brand { color: white; font-size: 31px; }
+.site-footer p { margin: 0 auto 0 0; color: var(--green-200); font-size: 13px; }
+.site-footer > a:last-child { border: 0; background: none; color: white; cursor: pointer; text-decoration: underline; }
 
 /* =====================================================================
    Panel de administración
@@ -499,6 +513,7 @@ footer > a:last-child { border: 0; background: none; color: white; cursor: point
   .hero h1 { font-size: 50px; }
   .hero-image { height: 290px; }
   .feature-strip { margin: 0 20px 45px; }
+  .home-events { margin: 0 20px 55px; }
   .page-shell { width: min(100% - 36px, 1230px); padding-top: 45px; }
   .page-heading h1 { font-size: 48px; }
   .card-image { height: 230px; }
@@ -519,6 +534,7 @@ footer > a:last-child { border: 0; background: none; color: white; cursor: point
   .causes-list .cause-card { grid-template-columns: 60px 1fr; gap: 15px; padding: 22px 18px; }
   .causes-list .cause-card > svg { display: none; }
   .cause-icon { width: 58px; height: 58px; }
+  .cause-number { display: none; }
   .mission-grid, .contact-layout { grid-template-columns: 1fr; }
   .about-intro img { height: 260px; }
   .about-intro > div { padding: 30px; }
@@ -526,8 +542,8 @@ footer > a:last-child { border: 0; background: none; color: white; cursor: point
   .auth-page { padding: 20px; }
   .auth-card { padding: 30px 23px; }
   .contact-form { padding: 24px; }
-  footer { flex-direction: column; align-items: flex-start; gap: 10px; }
-  footer p { margin: 0; }
+  .site-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .site-footer p { margin: 0; }
 
   .admin-page { padding: 28px 16px 60px; }
   .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }

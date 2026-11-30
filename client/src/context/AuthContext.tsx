@@ -1,6 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
+import { traducirError } from "@/lib/errores";
 import { supabase } from "@/lib/supabase";
 import type { Perfil } from "@/types";
 
@@ -25,20 +26,6 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-/** Traduce los errores de Supabase Auth a mensajes claros en español */
-function traducirError(message: string): string {
-  const m = message.toLowerCase();
-  if (m.includes("invalid login credentials")) return "Correo o contraseña incorrectos. Si aún no tienes cuenta, regístrate.";
-  if (m.includes("email not confirmed")) return "Aún no confirmas tu correo. Revisa tu bandeja de entrada (y spam).";
-  if (m.includes("already registered") || m.includes("already been registered")) return "Ya existe una cuenta con este correo.";
-  if (m.includes("database error saving new user")) return "Ya existe una cuenta con este DNI.";
-  if (m.includes("banned")) return "Tu cuenta está desactivada. Comunícate con AyudaPerú.";
-  if (m.includes("password should be at least")) return "La contraseña debe tener al menos 6 caracteres.";
-  if (m.includes("rate limit") || m.includes("too many")) return "Demasiados intentos. Espera un momento e inténtalo de nuevo.";
-  if (m.includes("failed to fetch")) return "No pudimos conectar con Supabase. Revisa tu conexión y la configuración del .env.";
-  return message;
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);

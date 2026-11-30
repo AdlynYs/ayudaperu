@@ -4,8 +4,10 @@ import { AppButton } from "@/components/AppButton";
 import { Icon } from "@/components/Icon";
 import { useAuth } from "@/context/AuthContext";
 import { api, errorMessage } from "@/lib/api";
+import { hoyLima } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import type { Categoria, EstadoVoluntariado, Organizacion, Paginated, Voluntariado } from "@/types";
+import { traducirError } from "@/lib/errores";
 
 interface Props {
   inicial: Voluntariado | null;
@@ -81,7 +83,7 @@ export function VoluntariadoForm({ inicial, onClose, onSaved }: Props) {
       const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
       const path = `${profile.id}/${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage.from("voluntariados").upload(path, file, { contentType: file.type });
-      if (upErr) throw new Error(upErr.message);
+      if (upErr) throw new Error(traducirError(upErr.message));
       const { data } = supabase.storage.from("voluntariados").getPublicUrl(path);
       setF((prev) => ({ ...prev, imagen_url: data.publicUrl }));
     } catch (err) {
@@ -157,7 +159,7 @@ export function VoluntariadoForm({ inicial, onClose, onSaved }: Props) {
           </label>
           <label className="field">
             <span>Fecha</span>
-            <input type="date" value={f.fecha} onChange={set("fecha")} required />
+            <input type="date" value={f.fecha} onChange={set("fecha")} min={inicial ? undefined : hoyLima()} required />
           </label>
           <label className="field">
             <span>Hora de inicio</span>

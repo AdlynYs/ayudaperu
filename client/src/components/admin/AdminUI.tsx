@@ -61,7 +61,6 @@ export function BarChart({ data, label }: { data: { label: string; value: number
 // Gráfico de barras horizontales
 // ---------------------------------------------------------------------
 export function HBarChart({ data, label }: { data: { label: string; value: number }[]; label: string }) {
-  const max = Math.max(1, ...data.map((d) => d.value));
   const total = data.reduce((s, d) => s + d.value, 0);
   return (
     <div className="hbar-chart" role="img" aria-label={label}>
@@ -75,7 +74,7 @@ export function HBarChart({ data, label }: { data: { label: string; value: numbe
             </strong>
           </div>
           <div className="hbar-track">
-            <div className="hbar-fill" style={{ width: `${(d.value / max) * 100}%` }} />
+            <div className="hbar-fill" style={{ width: `${total ? (d.value / total) * 100 : 0}%` }} />
           </div>
         </div>
       ))}

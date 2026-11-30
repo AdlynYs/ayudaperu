@@ -2,15 +2,29 @@ import { FormEvent, useState } from "react";
 import { AppButton } from "@/components/AppButton";
 import { Icon, type IconKey } from "@/components/Icon";
 import { useToast } from "@/context/ToastContext";
+import { SITIO } from "@/config/sitio";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { api, errorMessage } from "@/lib/api";
 
-const INFO: [IconKey, string, string][] = [
-  ["mail", "Correo", "correo@ayudaperu.org"],
-  ["phone", "Teléfono", "+51 987 654 321"],
-  ["pin", "Ubicación", "Lima, Perú"],
-];
+// [icono, etiqueta, texto, enlace]: los datos se editan en src/config/sitio.ts
+const INFO: [IconKey, string, string, string | null][] = (
+  [
+    ["mail", "Correo", SITIO.correo, `mailto:${SITIO.correo}`],
+    ["phone", "Teléfono", SITIO.telefono, `tel:${SITIO.telefono.replace(/[^\d+]/g, "")}`],
+    ["pin", "Ubicación", SITIO.ubicacion, null],
+  ] as [IconKey, string, string, string | null][]
+).filter(([, , texto]) => texto.trim() !== "");
+
+const REDES: [string, string, string][] = (
+  [
+    ["Facebook", "f", SITIO.redes.facebook],
+    ["Instagram", "ig", SITIO.redes.instagram],
+    ["X", "𝕏", SITIO.redes.x],
+  ] as [string, string, string][]
+).filter(([, , url]) => url.trim() !== "");
 
 export default function Contact() {
+  usePageTitle("Contacto");
   const toast = useToast();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -45,22 +59,26 @@ export default function Contact() {
       </div>
       <section className="contact-layout">
         <div className="contact-info">
-          {INFO.map(([icon, label, text]) => (
+          {INFO.map(([icon, label, text, href]) => (
             <article key={label}>
               <div>
                 <Icon name={icon} size={27} />
               </div>
               <p>
                 <span>{label}</span>
-                {text}
+                {href ? <a href={href}>{text}</a> : text}
               </p>
             </article>
           ))}
-          <div className="social-row">
-            <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">f</a>
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">ig</a>
-            <a href="https://x.com" target="_blank" rel="noreferrer" aria-label="X">𝕏</a>
-          </div>
+          {REDES.length > 0 && (
+            <div className="social-row">
+              {REDES.map(([nombre, simbolo, url]) => (
+                <a key={nombre} href={url} target="_blank" rel="noreferrer" aria-label={nombre}>
+                  {simbolo}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
         <form className="contact-form" onSubmit={submit}>
           <label>

@@ -4,11 +4,12 @@ import { AppButton } from "@/components/AppButton";
 import { IMAGEN_POR_DEFECTO } from "@/components/EventCard";
 import { Icon } from "@/components/Icon";
 import { Modal } from "@/components/Modal";
-import { ErrorState, PageLoader } from "@/components/States";
+import { EmptyState, ErrorState, PageLoader } from "@/components/States";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useAsync } from "@/hooks/useAsync";
-import { api, errorMessage } from "@/lib/api";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { api, ApiError, errorMessage } from "@/lib/api";
 import { formatFecha, formatHora, hoyLima } from "@/lib/format";
 import type { MiInscripcion, Voluntariado } from "@/types";
 
@@ -23,18 +24,47 @@ export default function EventDetail() {
   const [saving, setSaving] = useState(false);
 
   const { data: event, loading, error, reload } = useAsync(
-    () => api.get<{ data: Detalle }>(`/voluntariados/${encodeURIComponent(slug)}`).then((r) => r.data),
+    () =>
+      api
+        .get<{ data: Detalle }>(`/voluntariados/${encodeURIComponent(slug)}`)
+        .then((r) => r.data)
+        .catch((err: unknown) => {
+          // 404: el evento no existe (no es un error de conexión, así que no tiene sentido reintentar)
+          if (err instanceof ApiError && err.status === 404) return null;
+          throw err;
+        }),
     [slug, session?.user.id],
   );
 
+  usePageTitle(event ? event.titulo : loading ? undefined : "Evento no encontrado");
+
   if (loading && !event) return <PageLoader />;
-  if (error || !event) {
+  if (error) {
     return (
       <main className="page-shell detail-page">
         <Link className="back-link" to="/eventos">
           ← Volver a Eventos
         </Link>
-        <ErrorState message={error ?? "No encontramos este evento"} onRetry={reload} />
+        <ErrorState message={error} onRetry={reload} />
+      </main>
+    );
+  }
+  if (!event) {
+    return (
+      <main className="page-shell detail-page">
+        <Link className="back-link" to="/eventos">
+          ← Volver a Eventos
+        </Link>
+        <EmptyState
+          icon="calendar"
+          title="Este evento no existe"
+          text="Puede que el enlace esté mal escrito o que el evento haya sido eliminado."
+          action={
+            <Link className="btn btn-primary" to="/eventos">
+              Ver próximos eventos
+            </Link>
+          }
+        />
       </main>
     );
   }

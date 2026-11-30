@@ -12,10 +12,13 @@ import { api, errorMessage } from "@/lib/api";
 import { formatFecha, hoyLima } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import type { InscripcionConEvento, Perfil } from "@/types";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { traducirError } from "@/lib/errores";
 
 type Tab = "eventos" | "certificados" | "datos";
 
 export default function Profile() {
+  usePageTitle("Mi perfil");
   const { session, profile, loading, signOut, isAdmin } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
@@ -211,7 +214,7 @@ function MisDatos({ profile }: { profile: Perfil }) {
       const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
       const path = `${profile.id}/avatar-${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type });
-      if (upErr) throw new Error(upErr.message);
+      if (upErr) throw new Error(traducirError(upErr.message));
       const { data } = supabase.storage.from("avatars").getPublicUrl(path);
       await api.patch("/me", { avatar_url: data.publicUrl });
       await refreshProfile();

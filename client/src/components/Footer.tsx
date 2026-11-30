@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 export function Footer() {
   return (
-    <footer>
+    <footer className="site-footer">
       <Link className="brand" to="/">
         AyudaPerú
       </Link>

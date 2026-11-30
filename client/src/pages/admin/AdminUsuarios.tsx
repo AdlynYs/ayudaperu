@@ -9,11 +9,14 @@ import { api, errorMessage } from "@/lib/api";
 import { formatFechaHora } from "@/lib/format";
 import type { Perfil, Rol } from "@/types";
 
+const NOMBRE_ROL: Record<Rol, string> = { voluntario: "Voluntario", organizacion: "Organización", admin: "Admin" };
+
 export default function AdminUsuarios() {
   const { profile: yo } = useAuth();
   const toast = useToast();
   const list = useAdminList<Perfil>("/admin/usuarios", { role: "", estado: "" });
   const [confirmar, setConfirmar] = useState<Perfil | null>(null);
+  const [nuevoAdmin, setNuevoAdmin] = useState<Perfil | null>(null);
   const [busy, setBusy] = useState(false);
 
   const actualizar = async (u: Perfil, cambios: { role?: Rol; is_active?: boolean }) => {
@@ -22,7 +25,7 @@ export default function AdminUsuarios() {
       list.setRows((rows) => rows.map((x) => (x.id === u.id ? r.data : x)));
       toast(
         cambios.role
-          ? `Rol de ${u.full_name || u.email} cambiado a ${cambios.role}.`
+          ? `Rol de ${u.full_name || u.email} cambiado a ${NOMBRE_ROL[cambios.role]}.`
           : cambios.is_active
             ? "Cuenta activada."
             : "Cuenta desactivada.",
@@ -30,6 +33,20 @@ export default function AdminUsuarios() {
     } catch (err) {
       toast(errorMessage(err));
     }
+  };
+
+  // Dar rol de admin da acceso total al panel: se pide confirmación
+  const cambiarRol = (u: Perfil, role: Rol) => {
+    if (role === "admin") setNuevoAdmin(u);
+    else void actualizar(u, { role });
+  };
+
+  const hacerAdmin = async () => {
+    if (!nuevoAdmin) return;
+    setBusy(true);
+    await actualizar(nuevoAdmin, { role: "admin" });
+    setBusy(false);
+    setNuevoAdmin(null);
   };
 
   const desactivar = async () => {
@@ -65,7 +82,7 @@ export default function AdminUsuarios() {
           className="filter-select compact"
           value={u.role}
           disabled={u.id === yo?.id}
-          onChange={(e) => actualizar(u, { role: e.target.value as Rol })}
+          onChange={(e) => cambiarRol(u, e.target.value as Rol)}
           aria-label={`Rol de ${u.full_name}`}
         >
           <option value="voluntario">Voluntario</option>
@@ -117,6 +134,21 @@ export default function AdminUsuarios() {
       <DataTable columns={columns} rows={list.rows} loading={list.loading} error={list.error} onRetry={list.reload} />
       <Pagination meta={list.meta} onPage={list.setPage} />
 
+      {nuevoAdmin && (
+        <Modal
+          danger
+          title="¿Dar rol de administrador?"
+          confirmText="Sí, hacer admin"
+          onConfirm={hacerAdmin}
+          onClose={() => setNuevoAdmin(null)}
+          loading={busy}
+        >
+          <p>
+            <strong>{nuevoAdmin.full_name || nuevoAdmin.email}</strong> podrá entrar al panel, aprobar y eliminar
+            voluntariados, y cambiar los roles de otros usuarios.
+          </p>
+        </Modal>
+      )}
       {confirmar && (
         <Modal
           danger

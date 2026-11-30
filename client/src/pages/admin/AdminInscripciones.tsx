@@ -5,7 +5,7 @@ import { Modal } from "@/components/Modal";
 import { useToast } from "@/context/ToastContext";
 import { useAdminList } from "@/hooks/useAdminList";
 import { api, errorMessage } from "@/lib/api";
-import { formatFecha, formatFechaHora } from "@/lib/format";
+import { formatFecha, formatFechaHora, hoyLima } from "@/lib/format";
 import type { AdminInscripcion, EstadoInscripcion } from "@/types";
 
 export default function AdminInscripciones() {
@@ -85,9 +85,16 @@ export default function AdminInscripciones() {
           value={i.estado}
           onChange={(e) => cambiarEstado(i, e.target.value as EstadoInscripcion)}
           aria-label="Estado de la inscripción"
+          title={
+            i.voluntariado && i.voluntariado.fecha > hoyLima()
+              ? "La asistencia se puede registrar desde el día del evento"
+              : undefined
+          }
         >
           <option value="confirmada">Confirmada</option>
-          <option value="asistio">Asistió</option>
+          <option value="asistio" disabled={!!i.voluntariado && i.voluntariado.fecha > hoyLima() && i.estado !== "asistio"}>
+            Asistió
+          </option>
           <option value="cancelada">Cancelada</option>
         </select>
       ),

@@ -8,8 +8,10 @@ import { useToast } from "@/context/ToastContext";
 import { errorMessage } from "@/lib/api";
 import { primerNombre } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 function AuthShell({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
+  usePageTitle(title);
   return (
     <main className="auth-page">
       <section className="auth-card">
@@ -107,7 +109,7 @@ export function Register() {
     const datos = { fullName: name.trim(), dni: dni.trim(), email: email.trim().toLowerCase(), password };
     if (datos.fullName.split(/\s+/).length < 2) return setError("Ingresa tus nombres y apellidos.");
     if (!/^\d{8}$/.test(datos.dni)) return setError("El DNI debe tener 8 dígitos.");
-    if (password.length < 6) return setError("La contraseña debe tener al menos 6 caracteres.");
+    if (password.length < 8) return setError("La contraseña debe tener al menos 8 caracteres.");
 
     setLoading(true);
     try {
@@ -126,7 +128,7 @@ export function Register() {
         <Field label="Nombres y Apellidos" name="name" value={name} onChange={setName} autoComplete="name" />
         <Field label="DNI" name="dni" value={dni} onChange={(v) => setDni(v.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" />
         <Field label="Correo electrónico" name="email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-        <Field label="Contraseña" name="password" type="password" value={password} onChange={setPassword} autoComplete="new-password" />
+        <Field label="Contraseña" name="password" type="password" value={password} onChange={setPassword} autoComplete="new-password" placeholder="Mínimo 8 caracteres" />
         <FormError error={error} />
         <AppButton type="submit" className="full" loading={loading}>
           Registrarse
@@ -233,7 +235,7 @@ export function ResetPassword() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
-    if (password.length < 6) return setError("La contraseña debe tener al menos 6 caracteres.");
+    if (password.length < 8) return setError("La contraseña debe tener al menos 8 caracteres.");
     if (password !== confirm) return setError("Las contraseñas no coinciden.");
     setLoading(true);
     try {
@@ -258,7 +260,7 @@ export function ResetPassword() {
         </div>
       ) : (
         <form onSubmit={submit}>
-          <Field label="Nueva contraseña" name="password" type="password" value={password} onChange={setPassword} autoComplete="new-password" />
+          <Field label="Nueva contraseña" name="password" type="password" value={password} onChange={setPassword} autoComplete="new-password" placeholder="Mínimo 8 caracteres" />
           <Field label="Repite la contraseña" name="confirm" type="password" value={confirm} onChange={setConfirm} autoComplete="new-password" />
           <FormError error={error} />
           <AppButton type="submit" className="full" loading={loading}>
