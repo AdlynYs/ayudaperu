@@ -101,7 +101,8 @@ npm run install:all
 En Supabase ve a **SQL Editor → New query**. Pega y ejecuta **en este orden** el contenido de:
 1. `supabase/migrations/20261129000001_esquema_inicial.sql`
 2. `supabase/migrations/20261129000002_rls_y_storage.sql`
-3. `supabase/seed.sql` (datos de prueba: categorías, organizaciones y voluntariados)
+3. `supabase/migrations/20261129000003_permisos.sql`
+4. `supabase/seed.sql` (datos de prueba: categorías, organizaciones y voluntariados)
 
 **Opción B: Supabase CLI**
 
@@ -115,7 +116,7 @@ Después ejecuta `supabase/seed.sql` desde el SQL Editor.
 
 ### 4. Configurar las variables de entorno
 
-En Supabase ve a **Project Settings → API** y copia la URL, la clave `anon` y la clave `service_role`.
+En Supabase ve a **Project Settings → API Keys** y copia la **Publishable key** (`sb_publishable_...`) y la **Secret key** (`sb_secret_...`). En proyectos antiguos se llaman `anon` y `service_role` (pestaña *Legacy API Keys*); funcionan igual. La URL del proyecto está en **Project Settings → Data API**.
 
 ```bash
 cp server/.env.example server/.env
@@ -127,17 +128,17 @@ cp client/.env.example client/.env
 PORT=4000
 CLIENT_ORIGIN=http://localhost:5173
 SUPABASE_URL=https://TU-PROYECTO.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=tu-service-role-key
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_xxxxxxxx
 ```
 
 `client/.env`
 ```env
 VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
-VITE_SUPABASE_ANON_KEY=tu-anon-key
+VITE_SUPABASE_ANON_KEY=sb_publishable_xxxxxxxx
 VITE_API_URL=/api
 ```
 
-> ⚠️ La `service_role key` da acceso total a la base de datos. Va **solo** en `server/.env`. Nunca la pongas en el frontend ni la subas a GitHub. Los archivos `.env` ya están en `.gitignore`.
+> ⚠️ La Secret key (`sb_secret_...`, antes `service_role`) da acceso total a la base de datos. Va **solo** en `server/.env`. Nunca la pongas en el frontend ni la subas a GitHub. Los archivos `.env` ya están en `.gitignore`.
 
 ### 5. Levantar el proyecto en local
 
